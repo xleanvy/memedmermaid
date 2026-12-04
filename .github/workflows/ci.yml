@@ -1,0 +1,36 @@
+name: CI Pipeline PHP
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    env:
+      OPEN_API_KEY: ${{ secrets.OPEN_API_KEY }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: curl, json, mbstring
+          coverage: none
+
+      - name: Check PHP syntax
+        run: find . -name "*.php" -not -path "./vendor/*" -exec php -l {} +
+
+      - name: Install Composer dependencies (if composer.json exists)
+        if: hashFiles('composer.json') != ''
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Run PHPUnit tests (if phpunit exists)
+        if: hashFiles('vendor/bin/phpunit') != ''
+        run: ./vendor/bin/phpunit
