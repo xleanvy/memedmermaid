@@ -24,13 +24,11 @@ jobs:
           extensions: curl, json, mbstring
           coverage: none
 
-      - name: Check PHP syntax
-        run: find . -name "*.php" -not -path "./vendor/*" -exec php -l {} +
+      - name: Validate PHP syntax
+        run: find . -name "*.php" -not -path "./vendor/*" -print0 | xargs -0 -n1 php -l
 
-      - name: Install Composer dependencies (if composer.json exists)
-        if: hashFiles('composer.json') != ''
+      - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist
 
-      - name: Run PHPUnit tests (if phpunit exists)
-        if: hashFiles('vendor/bin/phpunit') != ''
-        run: ./vendor/bin/phpunit
+      - name: Run PHPUnit tests
+        run: vendor/bin/phpunit --configuration phpunit.xml
